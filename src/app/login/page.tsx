@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from '@/components/ui/logo';
@@ -104,8 +105,19 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-brand-black text-white flex flex-col items-center justify-center p-4 telemetry-grid">
-      <div className="w-full max-w-md">
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-brand-black p-4 text-white">
+      <Image
+        src="/hero.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+      <div className="absolute inset-0 bg-black/65" aria-hidden="true" />
+      <div className="telemetry-grid absolute inset-0 opacity-35" aria-hidden="true" />
+
+      <div className="relative z-10 w-full max-w-md">
         <Card className="skew-x-[-2deg] border border-brand-grey/15" withStripe>
           <div className="skew-x-[2deg] flex flex-col items-center">
             {/* Header / Logo */}
