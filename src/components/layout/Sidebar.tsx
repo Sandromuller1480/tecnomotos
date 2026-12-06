@@ -44,6 +44,7 @@ interface MenuItem {
   label: string;
   href: string;
   icon: MenuIcon;
+  accentWhenInactive?: boolean;
   permission?: string;
   activePath?: string;
   exact?: boolean;
@@ -95,7 +96,13 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
   const menuGroups: MenuGroup[] = [
     {
       items: [
-        { label: 'Painel', href: dashboardHref, icon: LayoutDashboard, permission: 'dashboard.view' },
+        {
+          label: 'Painel',
+          href: dashboardHref,
+          icon: LayoutDashboard,
+          accentWhenInactive: true,
+          permission: 'dashboard.view',
+        },
       ],
     },
     {
@@ -232,6 +239,7 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
           if (permittedItems.length === 0) return null;
 
           const groupKey = group.title ?? `group-${groupIdx}`;
+          const isStandaloneGroup = !group.title;
           const isGroupCollapsed = Boolean(group.title && collapsedGroups[groupKey]);
           const hasActiveItem = permittedItems.some(isItemActive);
           const isGroupSelected = selectedGroupKey
@@ -277,7 +285,9 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red',
                     active
                       ? 'border-brand-red bg-brand-red text-white shadow-[0_0_18px_rgba(225,6,0,0.22)]'
-                      : 'border-transparent text-brand-grey hover:border-brand-red hover:bg-white/5 hover:text-white'
+                      : item.accentWhenInactive
+                        ? 'border-transparent text-brand-red hover:border-brand-red hover:bg-white/5 hover:text-red-400'
+                        : 'border-transparent text-brand-grey hover:border-brand-red hover:bg-white/5 hover:text-white'
                   )}
                 >
                   <Icon className="h-5 w-5" />
@@ -324,19 +334,31 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
                 <ul className="space-y-1">
                   {permittedItems.map((item) => {
                     const Icon = item.icon;
-                    const active = isItemActive(item);
+                    const active = isStandaloneGroup
+                      ? !selectedGroupKey && isItemActive(item)
+                      : isItemActive(item);
 
                     return (
                       <li key={item.href}>
                         <Link
                           href={item.href}
-                          onClick={() => setManualSelection({ groupKey, pathname })}
+                          onClick={() => {
+                            if (isStandaloneGroup) {
+                              setManualSelection(null);
+                              return;
+                            }
+                            setManualSelection({ groupKey, pathname });
+                          }}
                           className={cn(
-                            'flex items-center gap-3 px-3 py-2.5 font-mono text-[13px] font-semibold uppercase tracking-wider transition-all skew-x-[-6deg]',
+                            'flex items-center gap-3 border-l-2 px-3 py-2.5 font-mono text-[13px] font-semibold uppercase tracking-wider transition-all skew-x-[-6deg]',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red',
                             active
-                              ? 'bg-brand-red font-bold text-white hover:bg-brand-red'
-                              : 'text-brand-grey hover:bg-white/5 hover:text-white'
+                              ? isStandaloneGroup
+                                ? 'border-brand-red bg-brand-red font-bold text-white shadow-[0_0_18px_rgba(225,6,0,0.22)] hover:bg-brand-red'
+                                : 'border-brand-grey bg-white/10 font-bold text-white hover:bg-white/10'
+                              : isStandaloneGroup && item.accentWhenInactive
+                                ? 'border-transparent text-brand-red hover:border-brand-red hover:bg-white/5 hover:text-red-400'
+                                : 'border-transparent text-brand-grey hover:bg-white/5 hover:text-white'
                           )}
                         >
                           <span className="flex min-w-0 skew-x-[6deg] items-center gap-3">
