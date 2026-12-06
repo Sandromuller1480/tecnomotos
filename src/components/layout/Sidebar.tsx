@@ -1,26 +1,34 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/ui/logo';
 import {
+  Boxes,
+  Briefcase,
   ChevronDown,
   ClipboardList,
-  LayoutDashboard,
-  ShoppingCart,
-  ShoppingBag,
-  Tag,
-  Package,
-  PackagePlus,
-  Warehouse,
-  Users,
-  Wrench,
+  ContactRound,
   DollarSign,
   FileText,
-  Settings,
-  Briefcase,
   Landmark,
+  LayoutDashboard,
+  Package,
+  PackagePlus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  ShoppingBag,
+  ShoppingCart,
+  Store,
+  Tag,
+  Users,
+  UsersRound,
+  WalletCards,
+  Warehouse,
+  Wrench,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
@@ -30,10 +38,12 @@ interface SidebarProps {
   employeeFunction?: string | null;
 }
 
+type MenuIcon = React.ComponentType<{ className?: string }>;
+
 interface MenuItem {
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: MenuIcon;
   permission?: string;
   activePath?: string;
   exact?: boolean;
@@ -41,11 +51,13 @@ interface MenuItem {
 
 interface MenuGroup {
   title?: string;
+  icon?: MenuIcon;
   items: MenuItem[];
 }
 
 export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeFunction = null }: SidebarProps) {
   const pathname = usePathname();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(true);
   const [collapsedGroups, setCollapsedGroups] = React.useState<Record<string, boolean>>({
     Comercial: true,
     'Catálogo': true,
@@ -53,6 +65,7 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
     Oficina: true,
     Financeiro: true,
     Equipe: true,
+    Configurações: true,
   });
   const isOwner = userRole === 'OWNER';
   const dashboardHref =
@@ -62,11 +75,17 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
     userRole === 'EMPLOYEE' && employeeFunction === 'FINANCIAL' ? '/admin/dashboard/financeiro' :
     '/admin/dashboard';
 
-  // Helper to verify if item is permitted
   const hasPerm = (perm?: string) => {
     if (!perm) return true;
     if (isOwner) return true;
     return userPermissions.includes(perm);
+  };
+
+  const isItemActive = (item: MenuItem) => {
+    const activePath = item.activePath ?? item.href;
+    return item.exact
+      ? pathname === activePath
+      : pathname === activePath || (activePath !== '/admin/dashboard' && pathname.startsWith(activePath));
   };
 
   const menuGroups: MenuGroup[] = [
@@ -77,6 +96,7 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
     },
     {
       title: 'Comercial',
+      icon: Store,
       items: [
         { label: 'Vendas', href: '/admin/vendas', icon: ShoppingCart, permission: 'orders.update' },
         { label: 'Pedidos', href: '/admin/pedidos', icon: ShoppingBag, permission: 'orders.view' },
@@ -86,6 +106,7 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
     },
     {
       title: 'Catálogo',
+      icon: Boxes,
       items: [
         { label: 'Produtos', href: '/admin/produtos', icon: Package, permission: 'products.view' },
         { label: 'Compra de produtos', href: '/admin/compras', icon: PackagePlus, permission: 'purchases.view' },
@@ -94,6 +115,7 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
     },
     {
       title: 'Clientes',
+      icon: ContactRound,
       items: [
         { label: 'CRM', href: '/admin/crm', icon: Users, permission: 'crm.view' },
         { label: 'Clientes', href: '/admin/clientes', icon: Users, permission: 'customers.view' },
@@ -101,18 +123,21 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
     },
     {
       title: 'Oficina',
+      icon: Wrench,
       items: [
         { label: 'Ordens de Serviço', href: '/admin/oficina', icon: Wrench, permission: 'service_orders.view' },
       ],
     },
     {
       title: 'Financeiro',
+      icon: WalletCards,
       items: [
         { label: 'Fluxo de Caixa', href: '/admin/financeiro', icon: DollarSign, permission: 'financial.view' },
       ],
     },
     {
       title: 'Equipe',
+      icon: UsersRound,
       items: [
         { label: 'Funcionários', href: '/admin/funcionarios', icon: Briefcase, permission: 'employees.view' },
       ],
@@ -120,6 +145,7 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
     { items: [{ label: 'Relatórios', href: '/admin/relatorios', icon: FileText, permission: 'reports.view' }] },
     {
       title: 'Configurações',
+      icon: Settings,
       items: [
         { label: 'Geral', href: '/admin/configuracoes', exact: true, icon: Settings, permission: 'settings.view' },
         { label: 'Fiscal', href: '/admin/configuracoes/fiscal', icon: Landmark, permission: 'fiscal.view' },
@@ -127,70 +153,178 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
     },
   ];
 
+  const openGroupFromCollapsedSidebar = (groupKey: string) => {
+    setIsSidebarCollapsed(false);
+    setCollapsedGroups((current) => ({
+      ...current,
+      [groupKey]: false,
+    }));
+  };
+
   return (
-    <aside className="w-64 bg-brand-black border-r border-brand-grey/15 h-screen flex flex-col text-white shrink-0">
-      {/* Brand logo header */}
-      <div className="h-16 flex items-center px-6 border-b border-brand-grey/15">
-        <Link href="/admin/dashboard">
-          <Logo />
+    <aside
+      className={cn(
+        'h-screen shrink-0 border-r border-brand-grey/15 bg-brand-black text-white transition-[width] duration-300 ease-out',
+        'flex flex-col',
+        isSidebarCollapsed ? 'w-20' : 'w-72'
+      )}
+    >
+      <div
+        className={cn(
+          'flex h-16 shrink-0 items-center border-b border-brand-grey/15 transition-all duration-300',
+          isSidebarCollapsed ? 'justify-center gap-2 px-2' : 'justify-between px-5'
+        )}
+      >
+        <Link
+          href="/admin/dashboard"
+          aria-label="Ir para o painel"
+          title={isSidebarCollapsed ? 'Painel Tecnomotos' : undefined}
+          className="min-w-0"
+        >
+          {isSidebarCollapsed ? (
+            <Image
+              src="/icons/icon-192.png"
+              alt="Tecnomotos"
+              width={32}
+              height={32}
+              className="h-8 w-8 object-contain"
+              style={{ width: 32, height: 32 }}
+              priority
+            />
+          ) : (
+            <Logo compact />
+          )}
         </Link>
+
+        <button
+          type="button"
+          onClick={() => setIsSidebarCollapsed((current) => !current)}
+          aria-label={isSidebarCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+          title={isSidebarCollapsed ? 'Expandir menu' : 'Recolher menu'}
+          className="flex h-8 w-8 shrink-0 items-center justify-center border border-brand-grey/25 text-brand-grey transition-colors hover:border-brand-red/70 hover:bg-brand-red/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+        >
+          {isSidebarCollapsed ? (
+            <PanelLeftOpen className="h-4 w-4" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" />
+          )}
+        </button>
       </div>
 
-      {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto px-4 py-6 space-y-6">
+      <nav
+        aria-label="Menu administrativo"
+        className={cn(
+          'flex-1 overflow-x-hidden overflow-y-auto py-5 transition-[padding] duration-300',
+          isSidebarCollapsed ? 'space-y-2 px-3' : 'space-y-5 px-4'
+        )}
+      >
         {menuGroups.map((group, groupIdx) => {
-          // Filter items based on current user permissions
           const permittedItems = group.items.filter((item) => hasPerm(item.permission));
           if (permittedItems.length === 0) return null;
+
           const groupKey = group.title ?? `group-${groupIdx}`;
-          const isCollapsed = Boolean(group.title && collapsedGroups[groupKey]);
+          const isGroupCollapsed = Boolean(group.title && collapsedGroups[groupKey]);
+          const hasActiveItem = permittedItems.some(isItemActive);
+          const GroupIcon = group.icon;
+
+          if (isSidebarCollapsed) {
+            if (group.title && GroupIcon) {
+              return (
+                <button
+                  key={groupKey}
+                  type="button"
+                  onClick={() => openGroupFromCollapsedSidebar(groupKey)}
+                  aria-label={`Abrir ${group.title}`}
+                  title={group.title}
+                  className={cn(
+                    'mx-auto flex h-12 w-12 items-center justify-center border-l-2 transition-all',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red',
+                    hasActiveItem
+                      ? 'border-brand-red bg-brand-red text-white shadow-[0_0_18px_rgba(225,6,0,0.22)]'
+                      : 'border-transparent text-brand-red hover:border-brand-red hover:bg-white/5 hover:text-red-400'
+                  )}
+                >
+                  <GroupIcon className="h-5 w-5" />
+                </button>
+              );
+            }
+
+            return permittedItems.map((item) => {
+              const Icon = item.icon;
+              const active = isItemActive(item);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-label={item.label}
+                  title={item.label}
+                  className={cn(
+                    'mx-auto flex h-12 w-12 items-center justify-center border-l-2 transition-all',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red',
+                    active
+                      ? 'border-brand-red bg-brand-red text-white shadow-[0_0_18px_rgba(225,6,0,0.22)]'
+                      : 'border-transparent text-brand-grey hover:border-brand-red hover:bg-white/5 hover:text-white'
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                </Link>
+              );
+            });
+          }
 
           return (
-            <div key={groupIdx} className="space-y-2">
-              {group.title && (
+            <div key={groupKey} className="space-y-2">
+              {group.title && GroupIcon && (
                 <button
                   type="button"
-                  aria-expanded={!isCollapsed}
+                  aria-expanded={!isGroupCollapsed}
                   onClick={() =>
                     setCollapsedGroups((current) => ({
                       ...current,
                       [groupKey]: !current[groupKey],
                     }))
                   }
-                  className="flex w-full items-center justify-between px-3 text-left text-[9px] font-mono font-black uppercase tracking-[0.2em] text-brand-red drop-shadow-[0_0_7px_rgba(255,0,0,0.55)] transition-colors hover:text-red-400"
+                  className={cn(
+                    'flex w-full items-center gap-3 border-l-2 px-3 py-2.5 text-left font-mono text-xs font-black uppercase tracking-[0.16em] transition-all',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red',
+                    hasActiveItem
+                      ? 'border-brand-red bg-brand-red/10 text-red-400'
+                      : 'border-transparent text-brand-red drop-shadow-[0_0_7px_rgba(255,0,0,0.45)] hover:border-brand-red hover:bg-white/[0.03] hover:text-red-400'
+                  )}
                 >
-                  <span>{group.title}</span>
+                  <GroupIcon className="h-[18px] w-[18px] shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{group.title}</span>
                   <ChevronDown
                     className={cn(
-                      'h-3 w-3 shrink-0 transition-transform',
-                      isCollapsed && '-rotate-90'
+                      'h-4 w-4 shrink-0 transition-transform duration-200',
+                      isGroupCollapsed && '-rotate-90'
                     )}
                   />
                 </button>
               )}
-              {!isCollapsed && (
+
+              {!isGroupCollapsed && (
                 <ul className="space-y-1">
-                  {permittedItems.map((item, itemIdx) => {
+                  {permittedItems.map((item) => {
                     const Icon = item.icon;
-                    const activePath = item.activePath ?? item.href;
-                    const isActive = item.exact
-                      ? pathname === activePath
-                      : pathname === activePath || (activePath !== '/admin/dashboard' && pathname.startsWith(activePath));
+                    const active = isItemActive(item);
 
                     return (
-                      <li key={itemIdx}>
+                      <li key={item.href}>
                         <Link
                           href={item.href}
                           className={cn(
-                            'flex items-center gap-3 px-3 py-2 text-xs font-mono uppercase tracking-wider font-semibold transition-all skew-x-[-6deg] hover:bg-white/5 hover:text-white',
-                            isActive
-                              ? 'bg-brand-red text-white hover:bg-brand-red font-bold'
-                              : 'text-brand-grey'
+                            'flex items-center gap-3 px-3 py-2.5 font-mono text-[13px] font-semibold uppercase tracking-wider transition-all skew-x-[-6deg]',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red',
+                            active
+                              ? 'bg-brand-red font-bold text-white hover:bg-brand-red'
+                              : 'text-brand-grey hover:bg-white/5 hover:text-white'
                           )}
                         >
-                          <span className="skew-x-[6deg] flex items-center gap-3">
-                            <Icon className="w-4 h-4 shrink-0" />
-                            {item.label}
+                          <span className="flex min-w-0 skew-x-[6deg] items-center gap-3">
+                            <Icon className="h-[18px] w-[18px] shrink-0" />
+                            <span className="truncate">{item.label}</span>
                           </span>
                         </Link>
                       </li>
@@ -202,10 +336,14 @@ export function Sidebar({ userRole = 'CUSTOMER', userPermissions = [], employeeF
           );
         })}
       </nav>
-      
-      {/* Panel status details */}
-      <div className="p-4 border-t border-brand-grey/15 bg-[#050505] text-[9px] font-mono text-brand-grey text-center">
-        PAINEL ADMINISTRATIVO V1.0
+
+      <div
+        className={cn(
+          'shrink-0 border-t border-brand-grey/15 bg-[#050505] p-4 text-center font-mono text-[9px] text-brand-grey',
+          isSidebarCollapsed && 'px-2'
+        )}
+      >
+        {isSidebarCollapsed ? 'V1.0' : 'PAINEL ADMINISTRATIVO V1.0'}
       </div>
     </aside>
   );
