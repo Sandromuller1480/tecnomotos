@@ -128,13 +128,6 @@ export default function LoginPage() {
               <Logo className="mb-8" />
             </Link>
 
-            <h2 className="text-lg font-black italic uppercase tracking-wider text-white mb-2">
-              Autenticação de Painel
-            </h2>
-            <p className="text-xs text-brand-grey uppercase tracking-widest font-mono mb-8">
-              Acesse sua conta para continuar
-            </p>
-
             <form onSubmit={handleSubmit} className="w-full space-y-6 text-left">
               <Input
                 label="E-mail"
