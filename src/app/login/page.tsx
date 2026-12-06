@@ -118,7 +118,10 @@ export default function LoginPage() {
       <div className="telemetry-grid absolute inset-0 opacity-35" aria-hidden="true" />
 
       <div className="relative z-10 w-full max-w-md">
-        <Card className="skew-x-[-2deg] border border-brand-grey/15" withStripe>
+        <Card
+          className="skew-x-[-2deg] border border-brand-grey/15 bg-brand-card/50 backdrop-blur-[50px]"
+          withStripe
+        >
           <div className="skew-x-[2deg] flex flex-col items-center">
             {/* Header / Logo */}
             <Link href="/" className="cursor-pointer hover:opacity-90 transition-opacity">
