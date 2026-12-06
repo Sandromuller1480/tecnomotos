@@ -119,7 +119,7 @@ export default function LoginPage() {
 
       <div className="relative z-10 w-full max-w-md">
         <Card
-          className="skew-x-[-2deg] border border-brand-grey/15 bg-brand-card/50 backdrop-blur-[50px]"
+          className="skew-x-[-2deg] border border-brand-grey/15 bg-brand-card/50 backdrop-blur-[20px]"
           withStripe
         >
           <div className="skew-x-[2deg] flex flex-col items-center">
