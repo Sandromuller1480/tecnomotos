@@ -6,6 +6,7 @@ import { validateNfeSale } from './validateNfeSale';
 import { FiscalCompanySettings, FiscalSale } from './types';
 import { FiscalResolutionError, FiscalRuleRecord, resolveFiscalItem } from '../../fiscal/rules/engine';
 import { isValidGtin } from '../../products/schema';
+import { inferPurchaseFiscalProfile } from '../../purchases/fiscal-classification';
 
 function assert(condition: boolean, message: string) {
   if (!condition) {
@@ -213,6 +214,28 @@ async function runAllTests() {
       blockedProduction = error instanceof Error && error.message.includes('Producao fiscal bloqueada');
     }
     assert(blockedProduction, 'Producao Focus deve exigir FISCAL_PRODUCTION_ENABLED=true');
+
+    console.log('\n7. Validando classificação fiscal da NF-e de compra...');
+    assert(
+      inferPurchaseFiscalProfile({ cst: '60', cfop: '5405' }).suggestion === 'with_st',
+      'CST 60 e CFOP 5405 devem sugerir perfil com ST'
+    );
+    assert(
+      inferPurchaseFiscalProfile({ cst: '90', cfop: '5102' }).suggestion === 'without_st',
+      'CST 90 e CFOP 5102 devem sugerir perfil sem ST'
+    );
+    assert(
+      inferPurchaseFiscalProfile({ cst: '60', cfop: '5102' }).suggestion === 'conflict',
+      'Sinais contraditórios devem exigir revisão manual'
+    );
+    assert(
+      inferPurchaseFiscalProfile({ cst: '00', cfop: '5949' }).suggestion === 'unknown',
+      'XML sem regra exata não deve receber perfil automaticamente'
+    );
+    assert(
+      inferPurchaseFiscalProfile({ icmsValueStRetained: 12.5 }).suggestion === 'with_st',
+      'Valor de ICMS-ST retido deve sugerir perfil com ST'
+    );
 
     console.log('\n==================================================');
     console.log('TESTES FISCAIS PASSARAM COM SUCESSO');

@@ -15,6 +15,13 @@ export interface NfeItemData {
   ncm: string;
   cest: string;
   fiscalOrigin: string;
+  cfop: string;
+  icmsCst: string;
+  icmsCsosn: string;
+  icmsBaseSt: number;
+  icmsValueSt: number;
+  icmsBaseStRetained: number;
+  icmsValueStRetained: number;
   commercialUnit: string;
   taxableUnit: string;
   quantity: number;
@@ -105,6 +112,13 @@ export async function parseNfeXml(file: File): Promise<NfeImportData> {
       ncm: digitsOnly(product ? elementText(product, 'NCM') : ''),
       cest: digitsOnly(product ? elementText(product, 'CEST') : ''),
       fiscalOrigin: icms ? elementText(icms, 'orig') : '',
+      cfop: product ? digitsOnly(elementText(product, 'CFOP')) : '',
+      icmsCst: icms ? digitsOnly(elementText(icms, 'CST')) : '',
+      icmsCsosn: icms ? digitsOnly(elementText(icms, 'CSOSN')) : '',
+      icmsBaseSt: icms ? numericValue(elementText(icms, 'vBCST')) : 0,
+      icmsValueSt: icms ? numericValue(elementText(icms, 'vICMSST')) : 0,
+      icmsBaseStRetained: icms ? numericValue(elementText(icms, 'vBCSTRet')) : 0,
+      icmsValueStRetained: icms ? numericValue(elementText(icms, 'vICMSSTRet')) : 0,
       commercialUnit: product ? elementText(product, 'uCom').toUpperCase() : '',
       taxableUnit: product ? elementText(product, 'uTrib').toUpperCase() : '',
       quantity,

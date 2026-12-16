@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/components/ui/toast';
 import { parseNfeXml, type NfeImportData, type NfeItemData } from '@/lib/purchases/nfe-import';
+import { inferPurchaseFiscalProfile } from '@/lib/purchases/fiscal-classification';
 
 type PurchaseStatus = 'draft' | 'ordered' | 'partial' | 'received' | 'cancelled';
 type Tab = 'purchases' | 'suppliers' | 'intelligence';
@@ -385,11 +386,19 @@ export default function PurchasesPage() {
           discount_amount: Number(item.discount || 0),
           notes: item.notes || null,
           xml_product: item.xmlProduct ? {
+            line_number: item.xmlProduct.lineNumber,
             name: item.xmlProduct.name,
             gtin: item.xmlProduct.gtin || null,
             ncm: item.xmlProduct.ncm || null,
             cest: item.xmlProduct.cest || null,
             fiscal_origin: item.xmlProduct.fiscalOrigin || null,
+            cfop: item.xmlProduct.cfop || null,
+            icms_cst: item.xmlProduct.icmsCst || null,
+            icms_csosn: item.xmlProduct.icmsCsosn || null,
+            icms_base_st: item.xmlProduct.icmsBaseSt,
+            icms_value_st: item.xmlProduct.icmsValueSt,
+            icms_base_st_retained: item.xmlProduct.icmsBaseStRetained,
+            icms_value_st_retained: item.xmlProduct.icmsValueStRetained,
             commercial_unit: item.xmlProduct.commercialUnit || null,
             taxable_unit: item.xmlProduct.taxableUnit || null
           } : null
@@ -531,15 +540,33 @@ function PurchaseEditor({ form, products, suppliers, files, saving, total, xmlIm
     : '';
   const footer = xmlImport ? <><Button variant="ghost" onClick={close}>Cancelar</Button><Button variant="secondary" disabled={saving || incompleteItems > 0} onClick={() => save(false)}>Salvar rascunho</Button><Button disabled={saving || incompleteItems > 0 || !canReceive} onClick={() => save(true)}><PackageCheck className="h-4 w-4" />{saving ? 'Recebendo...' : 'Importar e receber estoque'}</Button></> : <><Button variant="ghost" onClick={close}>Cancelar</Button><Button disabled={saving} onClick={() => save(false)}>{saving ? 'Salvando...' : 'Salvar rascunho'}</Button></>;
   return <Modal isOpen onClose={close} title={xmlImport ? 'Importar compra por XML' : form.id ? 'Editar compra' : 'Nova compra de produtos'} size="xl" footer={footer}><div className="space-y-5">
-    {xmlImport && <section className={`border p-4 ${unmatchedItems ? 'border-amber-500/40 bg-amber-500/5' : 'border-emerald-500/35 bg-emerald-500/5'}`}><div className="flex items-start gap-3"><FileUp className={`mt-0.5 h-5 w-5 ${unmatchedItems ? 'text-amber-400' : 'text-emerald-400'}`} /><div><h4 className="font-bold uppercase text-white">XML da NF-e reconhecido</h4><p className="mt-1 text-xs text-brand-grey">{xmlImport.fileName} · NF {xmlImport.data.invoiceNumber || '—'} · {xmlImport.data.supplier.tradeName || xmlImport.data.supplier.legalName}</p><p className={`mt-2 text-xs font-bold ${unmatchedItems ? 'text-amber-400' : 'text-emerald-400'}`}>{unmatchedItems ? `${unmatchedItems} produto(s) novo(s) serão cadastrados automaticamente ao confirmar.` : 'Todos os itens foram associados. A compra está pronta para atualizar o estoque.'}</p>{unmatchedItems > 0 && <p className="mt-1 text-xs text-brand-grey">Informe o preço de venda de cada item. Os novos produtos permanecerão fora da loja e com revisão fiscal pendente até a conferência.</p>}{!form.supplierId && <p className="mt-1 text-xs text-amber-400">O fornecedor do XML será cadastrado automaticamente ao confirmar.</p>}</div></div></section>}
+    {xmlImport && <section className={`border p-4 ${unmatchedItems ? 'border-amber-500/40 bg-amber-500/5' : 'border-emerald-500/35 bg-emerald-500/5'}`}><div className="flex items-start gap-3"><FileUp className={`mt-0.5 h-5 w-5 ${unmatchedItems ? 'text-amber-400' : 'text-emerald-400'}`} /><div><h4 className="font-bold uppercase text-white">XML da NF-e reconhecido</h4><p className="mt-1 text-xs text-brand-grey">{xmlImport.fileName} · NF {xmlImport.data.invoiceNumber || '—'} · {xmlImport.data.supplier.tradeName || xmlImport.data.supplier.legalName}</p><p className={`mt-2 text-xs font-bold ${unmatchedItems ? 'text-amber-400' : 'text-emerald-400'}`}>{unmatchedItems ? `${unmatchedItems} produto(s) novo(s) serão cadastrados automaticamente ao confirmar.` : 'Todos os itens foram associados. A compra está pronta para atualizar o estoque.'}</p>{unmatchedItems > 0 && <p className="mt-1 text-xs text-brand-grey">Informe o preço de venda de cada item. O sistema usará os dados tributários do XML para sugerir o perfil fiscal; itens ambíguos continuarão pendentes para revisão.</p>}{!form.supplierId && <p className="mt-1 text-xs text-amber-400">O fornecedor do XML será cadastrado automaticamente ao confirmar.</p>}</div></div></section>}
     <section className="grid gap-4 md:grid-cols-3"><Select label="Fornecedor *" value={form.supplierId} options={[{ value: '', label: xmlImport ? `${xmlSupplierName} (cadastro automático)` : 'Selecione' }, ...suppliers.map((supplier) => ({ value: supplier.id, label: supplier.trade_name || supplier.legal_name }))]} onChange={(event) => setField('supplierId', event.target.value)} /><Input label="Data de emissão *" type="date" value={form.issueDate} onChange={(event) => setField('issueDate', event.target.value)} /><Input label="Previsão de entrega" type="date" value={form.expectedDate} onChange={(event) => setField('expectedDate', event.target.value)} /><Input label="Número da nota" value={form.invoiceNumber} onChange={(event) => setField('invoiceNumber', event.target.value)} /><Input label="Série" value={form.invoiceSeries} onChange={(event) => setField('invoiceSeries', event.target.value)} /><Input label="Chave da NF-e (44 dígitos)" maxLength={44} value={form.invoiceAccessKey} onChange={(event) => setField('invoiceAccessKey', event.target.value.replace(/\D/g, ''))} /><Input label="Condição de pagamento" value={form.paymentTerms} onChange={(event) => setField('paymentTerms', event.target.value)} /><Select label="Forma de pagamento" value={form.paymentMethod} options={['', 'PIX', 'Boleto', 'Cartão', 'Transferência', 'Dinheiro', 'Prazo'].map((value) => ({ value, label: value || 'Selecione' }))} onChange={(event) => setField('paymentMethod', event.target.value)} /><div className="grid grid-cols-2 gap-2"><Input label="Frete" type="number" min="0" step="0.01" value={form.freight} onChange={(event) => setField('freight', event.target.value)} /><Input label="Desconto" type="number" min="0" step="0.01" value={form.discount} onChange={(event) => setField('discount', event.target.value)} /></div></section>
     <section className="space-y-3 border-t border-brand-grey/15 pt-4">
       <div className="flex items-center justify-between"><div><h4 className="font-bold uppercase text-white">Produtos e peças</h4><p className="text-xs text-brand-grey">Confira o custo total e, para produtos já cadastrados, compare o valor atual antes de definir o novo preço de venda.</p></div><Button size="sm" variant="secondary" onClick={addItem}><Plus className="h-4 w-4" />Adicionar item</Button></div>
       {form.items.map((item, index) => {
         const currentProduct = products.find((product) => product.id === item.productId);
+        const fiscalInference = item.xmlProduct ? inferPurchaseFiscalProfile({
+          cst: item.xmlProduct.icmsCst,
+          csosn: item.xmlProduct.icmsCsosn,
+          cfop: item.xmlProduct.cfop,
+          icmsBaseSt: item.xmlProduct.icmsBaseSt,
+          icmsValueSt: item.xmlProduct.icmsValueSt,
+          icmsBaseStRetained: item.xmlProduct.icmsBaseStRetained,
+          icmsValueStRetained: item.xmlProduct.icmsValueStRetained
+        }) : null;
+        const fiscalLabel = fiscalInference?.suggestion === 'with_st'
+          ? 'Perfil sugerido pelo XML: revenda com ST'
+          : fiscalInference?.suggestion === 'without_st'
+            ? 'Perfil sugerido pelo XML: revenda sem ST'
+            : fiscalInference?.suggestion === 'conflict'
+              ? 'Dados fiscais conflitantes no XML — revisão obrigatória'
+              : item.xmlProduct
+                ? 'XML sem evidência suficiente — revisão fiscal necessária'
+                : '';
         return <div key={index} className={`space-y-3 border bg-black/20 p-3 ${item.productId ? 'border-brand-grey/15' : item.xmlProduct ? 'border-amber-500/50' : 'border-brand-red/60'}`}>
           <div className="grid gap-3 md:grid-cols-[minmax(240px,2fr)_100px_140px_40px]">
-            <div><Select label="Produto *" value={item.productId} options={[{ value: '', label: item.xmlProduct ? `Cadastrar automaticamente: ${item.xmlProduct.name}` : 'Selecione' }, ...products.map((product) => ({ value: product.id, label: `${product.sku || 'SEM SKU'} · ${product.name}` }))]} onChange={(event) => { const product = products.find((entry) => entry.id === event.target.value); setItem(index, { productId: event.target.value, unitCost: item.unitCost || String(product?.last_purchase_cost || product?.average_purchase_cost || ''), salePrice: product ? String(product.price) : item.salePrice }); }} />{!item.productId && item.xmlProduct && <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-amber-400"><AlertTriangle className="h-3 w-3" />Novo cadastro automático · {item.xmlProduct.name}</p>}</div>
+            <div><Select label="Produto *" value={item.productId} options={[{ value: '', label: item.xmlProduct ? `Cadastrar automaticamente: ${item.xmlProduct.name}` : 'Selecione' }, ...products.map((product) => ({ value: product.id, label: `${product.sku || 'SEM SKU'} · ${product.name}` }))]} onChange={(event) => { const product = products.find((entry) => entry.id === event.target.value); setItem(index, { productId: event.target.value, unitCost: item.unitCost || String(product?.last_purchase_cost || product?.average_purchase_cost || ''), salePrice: product ? String(product.price) : item.salePrice }); }} />{!item.productId && item.xmlProduct && <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-amber-400"><AlertTriangle className="h-3 w-3" />Novo cadastro automático · {item.xmlProduct.name}</p>}{fiscalLabel && <p className={`mt-1 text-[10px] font-bold ${fiscalInference?.suggestion === 'conflict' || fiscalInference?.suggestion === 'unknown' ? 'text-amber-400' : 'text-emerald-400'}`}>{fiscalLabel}</p>}</div>
             <Input label="Quantidade *" type="number" min="0.001" step="0.001" value={item.quantity} onChange={(event) => setItem(index, { quantity: event.target.value })} />
             <Input label="Código fornecedor" value={item.supplierCode} onChange={(event) => setItem(index, { supplierCode: event.target.value })} />
             <button type="button" aria-label="Remover item" disabled={form.items.length === 1} onClick={() => removeItem(index)} className="mt-6 flex h-10 items-center justify-center border border-brand-red/40 text-brand-red disabled:opacity-30"><X className="h-4 w-4" /></button>
