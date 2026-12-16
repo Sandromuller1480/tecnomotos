@@ -137,7 +137,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     id: data.id,
     status: data.status,
     salesChannel: data.sales_channel || 'ONLINE',
-    paymentMethod: data.payment_method || (data.sales_channel === 'ONLINE' ? 'Stripe' : null),
+    paymentMethod: data.payment_method || (data.sales_channel === 'ONLINE' ? 'Pagamento online' : null),
     paymentDate: data.payment_date,
     createdAt: data.created_at,
     notes: data.notes,

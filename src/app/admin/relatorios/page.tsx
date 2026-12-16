@@ -67,7 +67,6 @@ interface ProductRow {
   cost_price: number | string | null;
   stock_quantity: number | null;
   min_stock_quantity: number | null;
-  stripe_sync_status: string | null;
 }
 
 interface FinancialRow {
@@ -293,7 +292,7 @@ export function ReportsWorkspace({ embedded = false, salesOnly = false }: AdminR
       ] = await Promise.all([
         supabase.from('orders').select('id, customer_email, customer_name, status, total_amount, payment_date, payment_method, sales_channel, notes, created_at').order('created_at', { ascending: false }),
         supabase.from('service_orders').select('id, service_type, status, total_price, created_at').order('created_at', { ascending: false }),
-        supabase.from('products').select('id, sku, name, brand, price, cost_price, stock_quantity, min_stock_quantity, stripe_sync_status').order('name', { ascending: true }),
+        supabase.from('products').select('id, sku, name, brand, price, cost_price, stock_quantity, min_stock_quantity').order('name', { ascending: true }),
         supabase.from('customers').select('id', { count: 'exact', head: true }),
         supabase.from('employees').select('id', { count: 'exact', head: true }),
         fetchOptional<FinancialRow>('financial_transactions', () =>
@@ -362,7 +361,7 @@ export function ReportsWorkspace({ embedded = false, salesOnly = false }: AdminR
         category: order.sales_channel === 'COUNTER' ? 'Venda de balcão' : 'Venda virtual',
         description: `Pedido #${order.id.slice(0, 8).toUpperCase()} - ${orderCustomerName(order)}`,
         amount: order.total_amount,
-        payment_method: order.payment_method || (order.sales_channel === 'ONLINE' ? 'Stripe' : null),
+        payment_method: order.payment_method || (order.sales_channel === 'ONLINE' ? 'Pagamento online' : null),
         source: 'ORDER',
         created_at: order.payment_date || order.created_at
       }));
@@ -393,7 +392,7 @@ export function ReportsWorkspace({ embedded = false, salesOnly = false }: AdminR
         const user = auditUser(row);
         return !query || `${row.action} ${row.entity} ${user?.email || ''} ${user?.full_name || ''}`.toLowerCase().includes(query);
       }),
-      products: data.products.filter((row) => !query || `${row.sku || ''} ${row.name} ${row.brand || ''} ${row.stripe_sync_status || ''}`.toLowerCase().includes(query))
+      products: data.products.filter((row) => !query || `${row.sku || ''} ${row.name} ${row.brand || ''}`.toLowerCase().includes(query))
     };
   }, [data, startDate, endDate, searchQuery]);
 
@@ -500,8 +499,7 @@ export function ReportsWorkspace({ embedded = false, salesOnly = false }: AdminR
         estoque: product.stock_quantity,
         minimo: product.min_stock_quantity,
         preço: asNumber(product.price),
-        valor_total: asNumber(product.price) * (product.stock_quantity || 0),
-        stripe: product.stripe_sync_status
+        valor_total: asNumber(product.price) * (product.stock_quantity || 0)
       })));
     }
     if (activeTab === 'audit') {
@@ -896,8 +894,7 @@ export function ReportsWorkspace({ embedded = false, salesOnly = false }: AdminR
                     marca: product.brand || '-',
                     estoque: product.stock_quantity || 0,
                     minimo: product.min_stock_quantity || 0,
-                    valor: money(asNumber(product.price) * (product.stock_quantity || 0)),
-                    stripe: translatedStatus(product.stripe_sync_status || 'pending')
+                    valor: money(asNumber(product.price) * (product.stock_quantity || 0))
                   }))}
                 />
               </ReportPanel>

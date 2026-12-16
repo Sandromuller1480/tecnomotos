@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Image as ImageIcon, RefreshCw, Search, ShieldAlert } from 'lucide-react';
+import { Image as ImageIcon, Search, ShieldAlert } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Breadcrumb } from '@/components/layout/Breadcrumb';
 import { ProductFormModal, ProductFormState, ProductFieldErrors } from '@/components/products/ProductFormModal';
@@ -27,8 +27,6 @@ interface Product {
   image_url?: string | null;
   min_stock_quantity?: number | null;
   show_in_store?: boolean;
-  stripe_sync_status?: string | null;
-  stripe_sync_error?: string | null;
   gtin?: string | null;
   without_gtin?: boolean;
   ncm?: string | null;
@@ -77,7 +75,6 @@ export default function AdminProductsPage() {
   const [fieldErrors, setFieldErrors] = useState<ProductFieldErrors>({});
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isSyncingAll, setIsSyncingAll] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const fetchProducts = useCallback(async () => {
@@ -216,24 +213,6 @@ export default function AdminProductsPage() {
     showSuccess('Estoque ajustado', `Novo saldo: ${balance}. A movimentação foi registrada.`);
   };
 
-  const syncProducts = async (productId?: string) => {
-    if (!productId) setIsSyncingAll(true);
-    try {
-      const response = await fetch('/api/admin/stripe-sync', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(productId ? { productId } : { syncAllPending: true })
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Falha ao sincronizar.');
-      await fetchProducts();
-      showSuccess('Sincronização concluída', productId ? 'Produto atualizado no Stripe.' : `${result.syncedCount || 0} produtos processados.`);
-    } catch (error) {
-      showError('Erro de sincronização', error instanceof Error ? error.message : 'Tente novamente.');
-    } finally {
-      setIsSyncingAll(false);
-    }
-  };
-
   const filteredProducts = products.filter((product) => {
     const query = searchQuery.toLowerCase().trim();
     return !query || [product.sku, product.name, product.brand, product.location, product.category].some((value) => value?.toLowerCase().includes(query));
@@ -251,12 +230,12 @@ export default function AdminProductsPage() {
       <Card className="space-y-6">
         <div className="flex flex-col justify-between gap-4 border-b border-brand-grey/15 pb-4 sm:flex-row sm:items-center">
           <div><h2 className="text-xs font-bold uppercase tracking-wider text-white">Itens cadastrados</h2><p className="mt-1 text-[11px] text-brand-grey">Produtos incompletos podem ser salvos e entram na fila fiscal.</p></div>
-          {canEdit ? <div className="flex gap-2"><Button variant="secondary" size="sm" disabled={isSyncingAll} onClick={() => syncProducts()}>{isSyncingAll ? 'Sincronizando...' : 'Sincronizar pendentes'}</Button><Button size="sm" onClick={openCreate}>Novo produto</Button></div> : <div className="flex items-center gap-2 border border-brand-grey/10 bg-brand-darkgrey p-2 text-xs text-brand-grey"><ShieldAlert className="h-4 w-4 text-brand-red" /> Somente leitura</div>}
+          {canEdit ? <Button size="sm" onClick={openCreate}>Novo produto</Button> : <div className="flex items-center gap-2 border border-brand-grey/10 bg-brand-darkgrey p-2 text-xs text-brand-grey"><ShieldAlert className="h-4 w-4 text-brand-red" /> Somente leitura</div>}
         </div>
         <div className="relative max-w-sm"><Input aria-label="Pesquisar produtos" placeholder="Pesquisar por SKU, nome, marca ou localização" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="pl-9 text-xs" /><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-grey" /></div>
         {isLoading ? <div className="space-y-3"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div> : (
           <Table>
-            <TableHeader><TableRow><TableHead>SKU</TableHead><TableHead>Produto</TableHead><TableHead>Preço de venda</TableHead><TableHead>Dados da compra</TableHead><TableHead>Estoque</TableHead><TableHead>Fiscal</TableHead><TableHead>Stripe</TableHead><TableHead className="text-right">Ações</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>SKU</TableHead><TableHead>Produto</TableHead><TableHead>Preço de venda</TableHead><TableHead>Dados da compra</TableHead><TableHead>Estoque</TableHead><TableHead>Fiscal</TableHead><TableHead className="text-right">Ações</TableHead></TableRow></TableHeader>
             <TableBody>{filteredProducts.map((product) => (
               <TableRow key={product.id}>
                 <TableCell className="font-mono text-brand-red"><span className="flex items-center gap-2">{product.image_url && <ImageIcon className="h-3.5 w-3.5 text-emerald-500" />}{product.sku}</span></TableCell>
@@ -265,7 +244,6 @@ export default function AdminProductsPage() {
                 <TableCell><p className="font-mono text-white">{product.last_purchase_cost == null ? 'Sem compra vinculada' : `Último: ${Number(product.last_purchase_cost).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`}</p><p className="text-[10px] text-brand-grey">{product.average_purchase_cost == null ? 'Custo médio indisponível' : `Médio: ${Number(product.average_purchase_cost).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`}{product.last_purchase_at ? ` · ${new Date(product.last_purchase_at).toLocaleDateString('pt-BR')}` : ''}</p></TableCell>
                 <TableCell className="font-mono">{Number(product.stock_quantity).toLocaleString('pt-BR')}</TableCell>
                 <TableCell><Badge variant={product.fiscal_status === 'complete' ? 'success' : product.fiscal_status === 'review_required' ? 'warning' : 'neutral'}>{product.fiscal_status === 'complete' ? 'Completo' : product.fiscal_status === 'review_required' ? 'Revisar' : 'Pendente'}</Badge></TableCell>
-                <TableCell><span className="flex items-center gap-2"><Badge variant={product.stripe_sync_status === 'synced' ? 'success' : product.stripe_sync_status === 'error' ? 'danger' : 'neutral'}>{product.stripe_sync_status === 'synced' ? 'Sincronizado' : product.stripe_sync_status === 'error' ? 'Erro' : 'Pendente'}</Badge>{canEdit && <button type="button" aria-label={`Sincronizar ${product.name}`} onClick={() => syncProducts(product.id)} className="text-brand-grey hover:text-brand-red"><RefreshCw className="h-3.5 w-3.5" /></button>}</span></TableCell>
                 <TableCell className="text-right"><div className="flex justify-end gap-2"><Button href={`/admin/compras?produto=${product.id}`} variant="ghost" size="sm">Compras</Button>{canEdit ? <Button variant="secondary" size="sm" onClick={() => openEdit(product)}>Editar</Button> : <span className="text-[10px] uppercase text-brand-grey">Somente leitura</span>}</div></TableCell>
               </TableRow>
             ))}</TableBody>

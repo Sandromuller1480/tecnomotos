@@ -38,8 +38,6 @@ interface Order {
   customer_email: string;
   status: 'pending_payment' | 'paid' | 'payment_failed' | 'expired';
   total_amount: number;
-  stripe_checkout_session_id: string | null;
-  stripe_payment_intent_id: string | null;
   payment_date: string | null;
   created_at: string;
   sales_channel: 'ONLINE' | 'COUNTER';
@@ -75,8 +73,6 @@ export default function AdminOrdersPage() {
           customer_email,
           status,
           total_amount,
-          stripe_checkout_session_id,
-          stripe_payment_intent_id,
           payment_date,
           created_at,
           sales_channel,
@@ -355,7 +351,7 @@ export default function AdminOrdersPage() {
                 </div>
                 <div>
                   <span className="text-[9px] uppercase block mb-1">Pagamento:</span>
-                  <span className="text-white">{selectedOrder.payment_method || (selectedOrder.sales_channel === 'ONLINE' ? 'Stripe' : '-')}</span>
+                  <span className="text-white">{selectedOrder.payment_method || (selectedOrder.sales_channel === 'ONLINE' ? 'Pagamento online' : '-')}</span>
                 </div>
               </div>
 
@@ -396,18 +392,6 @@ export default function AdminOrdersPage() {
                     R$ {selectedOrder.total_amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
-                {selectedOrder.stripe_checkout_session_id && (
-                  <div className="flex items-center justify-between gap-4 pt-2">
-                    <span>ID da sessão de pagamento:</span>
-                    <span className="text-white select-all text-right max-w-xs truncate">{selectedOrder.stripe_checkout_session_id}</span>
-                  </div>
-                )}
-                {selectedOrder.stripe_payment_intent_id && (
-                  <div className="flex items-center justify-between gap-4">
-                    <span>Stripe Payment Intent:</span>
-                    <span className="text-white select-all text-right max-w-xs truncate">{selectedOrder.stripe_payment_intent_id}</span>
-                  </div>
-                )}
               </div>
             </div>
 

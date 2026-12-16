@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { ProductImage } from '@/components/ui/product-image';
-import { ShoppingCart, Trash2, ShieldCheck, ArrowRight, Minus, Plus } from 'lucide-react';
+import { ShoppingCart, Trash2, ShieldCheck, Minus, Plus } from 'lucide-react';
 
 interface CartItem {
   id: string;
@@ -23,11 +23,10 @@ interface CartItem {
 export default function CartPage() {
   const router = useRouter();
   const supabase = createClient();
-  const { error, info } = useToast();
+  const { info } = useToast();
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   // Check authentication
   useEffect(() => {
@@ -72,36 +71,6 @@ export default function CartPage() {
   };
 
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
-
-  const handleCheckout = async () => {
-    if (cart.length === 0) return;
-    setIsProcessing(true);
-
-    try {
-      const res = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: cart.map(item => ({ id: item.id, quantity: item.quantity }))
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Erro ao iniciar checkout.');
-
-      // Clear local cart
-      localStorage.removeItem('tecnomotos-cart');
-
-      // Redirect to Stripe Checkout page
-      window.location.href = data.url;
-    } catch (err: unknown) {
-      const message = err instanceof Error
-        ? err.message
-        : 'Houve uma falha ao iniciar o fluxo de pagamento.';
-      error('Checkout Falhou', message);
-      setIsProcessing(false);
-    }
-  };
 
   if (isAuthenticated === null) {
     return (
@@ -228,20 +197,15 @@ export default function CartPage() {
                 <div className="space-y-4 pt-4">
                   <div className="flex items-center gap-2 text-[10px] text-brand-grey font-mono bg-brand-black p-3 border border-brand-grey/10 rounded">
                     <ShieldCheck className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Pagamento 100% criptografado e seguro processado pelo Stripe.</span>
+                    <span>Pagamento online temporariamente indisponível.</span>
                   </div>
 
                   <Button
                     variant="primary"
                     className="w-full flex items-center justify-center gap-1 font-bold tracking-wider"
-                    onClick={handleCheckout}
-                    disabled={isProcessing}
+                    disabled
                   >
-                    {isProcessing ? 'PROCESSANDO...' : (
-                      <>
-                        FINALIZAR E PAGAR <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
+                    PAGAMENTO ONLINE INDISPONÍVEL
                   </Button>
                 </div>
               </Card>

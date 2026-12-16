@@ -118,7 +118,7 @@ export default function AdminFinancialPage() {
         category: order.sales_channel === 'COUNTER' ? 'Venda de balcão' : 'Venda virtual',
         description: `Pedido #${order.id.slice(0, 8).toUpperCase()} - ${order.customer_name || order.customer_email}`,
         amount: parseFloat(String(order.total_amount)) || 0,
-        payment_method: order.payment_method || (order.sales_channel === 'ONLINE' ? 'Stripe' : null),
+        payment_method: order.payment_method || (order.sales_channel === 'ONLINE' ? 'Pagamento online' : null),
         due_date: null,
         paid_at: order.payment_date || order.created_at,
         source: 'ORDER',
