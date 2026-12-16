@@ -1,0 +1,235 @@
+                                                                        REGISTRO DE SAÍDAS                                                                     RS-MODELO-P2
+                                                                                                                                                   Data Emissão:      09/12/2026
+        Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                        Hora Emissão:        09:18:23
+    Insc. Est.: 135765196                                         CNPJ: 22.010.781/0001-38
+        Folha: 00002                                              Livro: 00001                                         Mês ou Período/Ano: Janeiro/2026
+
+
+    Documentos Fiscais                 Valor        Codificação                                            Valores Fiscais
+
+
+Espé    SER                      UF                 Contá     Fis     ICMS       Operações Com Débito do Imposto              Oper. S/ Débito do Imposto           Observações
+ cie/     E         Número   D
+Mod.    SUB                  I   DE   Contábil       bil      cal     IPI        Base de                    Imposto          Isentas/Não
+                             A   ST                                               Cálculo          Alíq.    Debitado         Tributadas         Outras
+
+
+NF/55 1       179            12 MT        160,00    029089    5102 ICMS                                                                             160,00
+NF/55 1       187            27 MT        661,44    097884    5102 ICMS                                                                             661,44
+NF/55 1       188            27 MT        846,30    097884    5102 ICMS                                                                             846,30
+NF/55 1       189            27 MT        389,48    097884    5102 ICMS                                                                             389,48
+NF/55 1       190            27 MT        246,61    097884    5102 ICMS                                                                             246,61
+
+        Total do Mês                     2.303,83                     ICMS                  0,00                    0,00              0,00          2.303,83
+                                                                   REGISTRO DE SAÍDAS                                                                 RS-MODELO-P2
+                                                                                                                                          Data Emissão:      09/12/2026
+       Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                Hora Emissão:        09:18:23
+   Insc. Est.: 135765196                                     CNPJ: 22.010.781/0001-38
+       Folha: 00003                                          Livro: 00001                                     Mês ou Período/Ano: Fevereiro/2026
+
+
+   Documentos Fiscais                Valor     Codificação                                        Valores Fiscais
+
+
+Espé   SER                     UF              Contá     Fis     ICMS       Operações Com Débito do Imposto          Oper. S/ Débito do Imposto           Observações
+cie/    E        Número    D
+Mod.   SUB                 I   DE   Contábil    bil      cal     IPI        Base de                Imposto          Isentas/Não
+                           A   ST                                            Cálculo      Alíq.    Debitado         Tributadas         Outras
+
+
+
+
+                                                ***** S E M              M O V I M E N T O *****
+                                                                        REGISTRO DE SAÍDAS                                                                     RS-MODELO-P2
+                                                                                                                                                   Data Emissão:      09/12/2026
+        Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                        Hora Emissão:        09:18:23
+    Insc. Est.: 135765196                                         CNPJ: 22.010.781/0001-38
+        Folha: 00004                                              Livro: 00001                                         Mês ou Período/Ano: Março/2026
+
+
+    Documentos Fiscais                 Valor        Codificação                                            Valores Fiscais
+
+
+Espé    SER                      UF                 Contá     Fis     ICMS       Operações Com Débito do Imposto              Oper. S/ Débito do Imposto           Observações
+ cie/     E         Número   D
+Mod.    SUB                  I   DE   Contábil       bil      cal     IPI        Base de                    Imposto          Isentas/Não
+                             A   ST                                               Cálculo          Alíq.    Debitado         Tributadas         Outras
+
+
+NF/55 1       192            02 MT        100,00    099407    5102 ICMS                                                                             100,00 Trib aprox: Fed: R$
+NF/55 1       193            12 MT        415,00    099408    5102 ICMS                                                                             415,00 Trib aprox: Fed: R$
+NF/55 1       194            25 MT        500,00    096402    5102 ICMS                                                                             500,00 Trib aprox: Fed: R$
+
+        Total do Mês                     1.015,00                     ICMS                  0,00                    0,00              0,00          1.015,00
+                                                                        REGISTRO DE SAÍDAS                                                                     RS-MODELO-P2
+                                                                                                                                                   Data Emissão:      09/12/2026
+        Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                        Hora Emissão:        09:18:23
+    Insc. Est.: 135765196                                         CNPJ: 22.010.781/0001-38
+        Folha: 00005                                              Livro: 00001                                         Mês ou Período/Ano: Abril/2026
+
+
+    Documentos Fiscais                 Valor        Codificação                                            Valores Fiscais
+
+
+Espé    SER                      UF                 Contá     Fis     ICMS       Operações Com Débito do Imposto              Oper. S/ Débito do Imposto           Observações
+ cie/     E         Número   D
+Mod.    SUB                  I   DE   Contábil       bil      cal     IPI        Base de                    Imposto          Isentas/Não
+                             A   ST                                               Cálculo          Alíq.    Debitado         Tributadas         Outras
+
+
+NF/55 1       195            15 MT         80,00    087650    5102 ICMS                                                                               80,00
+NF/55 1       196            16 MT        320,00    087650    5102 ICMS                                                                             320,00
+NF/55 1       197            22 MT        500,00    003320    5102 ICMS                                                                             500,00
+
+        Total do Mês                       900,00                     ICMS                  0,00                    0,00              0,00            900,00
+                                                                        REGISTRO DE SAÍDAS                                                                     RS-MODELO-P2
+                                                                                                                                                   Data Emissão:      09/12/2026
+        Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                        Hora Emissão:        09:18:23
+    Insc. Est.: 135765196                                         CNPJ: 22.010.781/0001-38
+        Folha: 00006                                              Livro: 00001                                         Mês ou Período/Ano: Maio/2026
+
+
+    Documentos Fiscais                 Valor        Codificação                                            Valores Fiscais
+
+
+Espé    SER                      UF                 Contá     Fis     ICMS       Operações Com Débito do Imposto              Oper. S/ Débito do Imposto           Observações
+ cie/     E         Número   D
+Mod.    SUB                  I   DE   Contábil       bil      cal     IPI        Base de                    Imposto          Isentas/Não
+                             A   ST                                               Cálculo          Alíq.    Debitado         Tributadas         Outras
+
+
+NF/55 1       198            28 MT        600,00    003320    5102 ICMS                                                                             600,00
+
+        Total do Mês                       600,00                     ICMS                  0,00                    0,00              0,00            600,00
+                                                                        REGISTRO DE SAÍDAS                                                                     RS-MODELO-P2
+                                                                                                                                                   Data Emissão:      09/12/2026
+        Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                        Hora Emissão:        09:18:23
+    Insc. Est.: 135765196                                         CNPJ: 22.010.781/0001-38
+        Folha: 00007                                              Livro: 00001                                         Mês ou Período/Ano: Junho/2026
+
+
+    Documentos Fiscais                 Valor        Codificação                                            Valores Fiscais
+
+
+Espé    SER                      UF                 Contá     Fis     ICMS       Operações Com Débito do Imposto              Oper. S/ Débito do Imposto           Observações
+ cie/     E         Número   D
+Mod.    SUB                  I   DE   Contábil       bil      cal     IPI        Base de                    Imposto          Isentas/Não
+                             A   ST                                               Cálculo          Alíq.    Debitado         Tributadas         Outras
+
+
+NF/55 1       200            17 MT        115,00    087650    5102 ICMS                                                                             115,00 Trib aprox: Fed: R$
+NF/55 1       201            17 MT        600,00    096402    5102 ICMS                                                                             600,00 Trib aprox: Fed: R$
+
+        Total do Mês                       715,00                     ICMS                  0,00                    0,00              0,00            715,00
+                                                                   REGISTRO DE SAÍDAS                                                                 RS-MODELO-P2
+                                                                                                                                          Data Emissão:      09/12/2026
+       Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                Hora Emissão:        09:18:23
+   Insc. Est.: 135765196                                     CNPJ: 22.010.781/0001-38
+       Folha: 00008                                          Livro: 00001                                     Mês ou Período/Ano: Julho/2026
+
+
+   Documentos Fiscais                Valor     Codificação                                        Valores Fiscais
+
+
+Espé   SER                     UF              Contá     Fis     ICMS       Operações Com Débito do Imposto          Oper. S/ Débito do Imposto           Observações
+cie/    E        Número    D
+Mod.   SUB                 I   DE   Contábil    bil      cal     IPI        Base de                Imposto          Isentas/Não
+                           A   ST                                            Cálculo      Alíq.    Debitado         Tributadas         Outras
+
+
+
+
+                                                ***** S E M              M O V I M E N T O *****
+                                                                        REGISTRO DE SAÍDAS                                                                     RS-MODELO-P2
+                                                                                                                                                   Data Emissão:      09/12/2026
+        Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                        Hora Emissão:        09:18:23
+    Insc. Est.: 135765196                                         CNPJ: 22.010.781/0001-38
+        Folha: 00009                                              Livro: 00001                                         Mês ou Período/Ano: Agosto/2026
+
+
+    Documentos Fiscais                 Valor        Codificação                                            Valores Fiscais
+
+
+Espé    SER                      UF                 Contá     Fis     ICMS       Operações Com Débito do Imposto              Oper. S/ Débito do Imposto           Observações
+ cie/     E         Número   D
+Mod.    SUB                  I   DE   Contábil       bil      cal     IPI        Base de                    Imposto          Isentas/Não
+                             A   ST                                               Cálculo          Alíq.    Debitado         Tributadas         Outras
+
+
+NF/55 1       202            18 MT     3.800,00     102790    5102 ICMS                                                                           3.800,00 Trib aprox: Fed: R$
+
+        Total do Mês                     3.800,00                     ICMS                  0,00                    0,00              0,00          3.800,00
+                                                                       REGISTRO DE SAÍDAS                                                                     RS-MODELO-P2
+                                                                                                                                                  Data Emissão:      09/12/2026
+        Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                       Hora Emissão:        09:18:24
+    Insc. Est.: 135765196                                        CNPJ: 22.010.781/0001-38
+        Folha: 00010                                             Livro: 00001                                         Mês ou Período/Ano: Setembro/2026
+
+
+    Documentos Fiscais                Valor        Codificação                                            Valores Fiscais
+
+
+Espé    SER                     UF                 Contá     Fis     ICMS       Operações Com Débito do Imposto              Oper. S/ Débito do Imposto           Observações
+ cie/     E        Número   D
+Mod.    SUB                 I   DE   Contábil       bil      cal     IPI        Base de                    Imposto          Isentas/Não
+                            A   ST                                               Cálculo          Alíq.    Debitado         Tributadas         Outras
+
+
+NF/55 1       104712        04 MT         22,49    006028    5411 SUBS                                                                               22,49 PROCON-MT: Av Histo
+NF/55 1       105066        22 MT        590,05    006028    5411 SUBS                                                                             590,05 PROCON-MT: Av Histo
+
+        Total do Mês                      612,54                     SUBS                  0,00                    0,00              0,00            612,54
+                                                                   REGISTRO DE SAÍDAS                                                                 RS-MODELO-P2
+                                                                                                                                          Data Emissão:      09/12/2026
+       Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                Hora Emissão:        09:18:24
+   Insc. Est.: 135765196                                     CNPJ: 22.010.781/0001-38
+       Folha: 00011                                          Livro: 00001                                     Mês ou Período/Ano: Outubro/2026
+
+
+   Documentos Fiscais                Valor     Codificação                                        Valores Fiscais
+
+
+Espé   SER                     UF              Contá     Fis     ICMS       Operações Com Débito do Imposto          Oper. S/ Débito do Imposto           Observações
+cie/    E         Número   D
+Mod.   SUB                 I   DE   Contábil    bil      cal     IPI        Base de                Imposto          Isentas/Não
+                           A   ST                                            Cálculo      Alíq.    Debitado         Tributadas         Outras
+
+
+
+
+       Total do Mês
+
+
+
+
+                                                ***** S E M              M O V I M E N T O *****
+                                                                       REGISTRO DE SAÍDAS                                                                 RS-MODELO-P2
+                                                                                                                                              Data Emissão:      09/12/2026
+        Firma: TECNOMOTOS MOTOCICLETAS LTDA                                                                                                   Hora Emissão:        09:18:24
+    Insc. Est.: 135765196                                        CNPJ: 22.010.781/0001-38
+        Folha: 00012                                             Livro: 00001                                     Mês ou Período/Ano: Novembro/2026
+
+
+    Documentos Fiscais                   Valor     Codificação                                        Valores Fiscais
+
+
+Espé    SER                        UF              Contá     Fis     ICMS       Operações Com Débito do Imposto          Oper. S/ Débito do Imposto           Observações
+ cie/    E         Número      D
+ Mod.   SUB                    I   DE   Contábil    bil      cal     IPI        Base de                Imposto          Isentas/Não
+                               A   ST                                            Cálculo      Alíq.    Debitado         Tributadas         Outras
+
+
+
+
+        Total do Mês
+
+
+
+
+                                                    ***** S E M              M O V I M E N T O *****
+
+
+
+
+Licenciado para:            ADENILSON SEVERINO MARTINS                                                                                         Registro: 99200582
+
