@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Image as ImageIcon, Search, ShieldAlert } from 'lucide-react';
+import { Image as ImageIcon, Pencil, Search, ShieldAlert } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Breadcrumb } from '@/components/layout/Breadcrumb';
 import { ProductFormModal, ProductFormState, ProductFieldErrors } from '@/components/products/ProductFormModal';
@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { useToast } from '@/components/ui/toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Modal } from '@/components/ui/modal';
+import { Select } from '@/components/ui/select';
 import { productFormSchema } from '@/lib/products/schema';
 
 interface Product {
@@ -40,6 +42,14 @@ interface Product {
   average_purchase_cost?: number | null;
   last_purchase_at?: string | null;
   preferred_supplier_id?: string | null;
+  fiscal_tax_profile_id?: string | null;
+}
+
+interface ApprovedFiscalProfile {
+  id: string;
+  name: string;
+  code: string;
+  version: number;
 }
 
 const emptyForm: ProductFormState = {
@@ -66,6 +76,7 @@ export default function AdminProductsPage() {
   const supabase = useMemo(() => createClient(), []);
   const { error: showError, success: showSuccess } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
+  const [approvedProfiles, setApprovedProfiles] = useState<ApprovedFiscalProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [canEdit, setCanEdit] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
@@ -76,11 +87,18 @@ export default function AdminProductsPage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [quickClassifyProduct, setQuickClassifyProduct] = useState<Product | null>(null);
+  const [isClassifying, setIsClassifying] = useState(false);
 
   const fetchProducts = useCallback(async () => {
-    const { data, error } = await supabase.from('products').select('*').order('created_at', { ascending: false });
-    if (error) throw error;
-    setProducts((data || []) as Product[]);
+    const [productResult, profileResult] = await Promise.all([
+      supabase.from('products').select('*').order('created_at', { ascending: false }),
+      supabase.from('fiscal_tax_profiles').select('id,name,code,version').eq('status', 'approved').eq('is_active', true).order('name')
+    ]);
+    if (productResult.error) throw productResult.error;
+    if (profileResult.error) throw profileResult.error;
+    setProducts((productResult.data || []) as Product[]);
+    setApprovedProfiles((profileResult.data || []) as ApprovedFiscalProfile[]);
   }, [supabase]);
 
   useEffect(() => {
@@ -213,6 +231,47 @@ export default function AdminProductsPage() {
     showSuccess('Estoque ajustado', `Novo saldo: ${balance.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}. A movimentação foi registrada.`);
   };
 
+  const openQuickClassification = (product: Product) => {
+    const missing: string[] = [];
+    if (!/^\d{8}$/.test(product.ncm || '')) missing.push('NCM');
+    if (product.fiscal_origin === null || product.fiscal_origin === undefined) missing.push('origem da mercadoria');
+    if (!product.unit?.trim()) missing.push('unidade comercial');
+    if (!product.without_gtin && !product.gtin) missing.push('GTIN ou indicação de produto sem GTIN');
+    if (missing.length) {
+      showError('Complete os dados fiscais', `Antes de escolher o perfil, informe: ${missing.join(', ')}.`);
+      return;
+    }
+    setQuickClassifyProduct(product);
+  };
+
+  const classifyWithProfile = async (profileId: string) => {
+    const product = quickClassifyProduct;
+    if (!product || !profileId || isClassifying) return;
+    setIsClassifying(true);
+    try {
+      const { error } = await supabase.rpc('classify_product_fiscal', {
+        p_product_id: product.id,
+        p_profile_id: profileId,
+        p_ncm: product.ncm,
+        p_cest: product.cest || null,
+        p_fiscal_origin: product.fiscal_origin,
+        p_unit: product.unit,
+        p_gtin: product.without_gtin ? null : product.gtin,
+        p_without_gtin: Boolean(product.without_gtin),
+        p_source: 'Seleção rápida no catálogo de produtos',
+        p_review_notes: 'Perfil fiscal aprovado selecionado manualmente no catálogo de produtos.'
+      });
+      if (error) throw error;
+      await fetchProducts();
+      setQuickClassifyProduct(null);
+      showSuccess('Classificação concluída', `${product.name} está com os dados fiscais completos.`);
+    } catch (error) {
+      showError('Não foi possível classificar', error instanceof Error ? error.message : 'Tente novamente.');
+    } finally {
+      setIsClassifying(false);
+    }
+  };
+
   const filteredProducts = products.filter((product) => {
     const query = searchQuery.toLowerCase().trim();
     return !query || [product.sku, product.name, product.brand, product.location, product.category].some((value) => value?.toLowerCase().includes(query));
@@ -243,7 +302,11 @@ export default function AdminProductsPage() {
                 <TableCell className="font-mono">R$ {Number(product.price).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</TableCell>
                 <TableCell><p className="font-mono text-white">{product.last_purchase_cost == null ? 'Sem compra vinculada' : `Último: ${Number(product.last_purchase_cost).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`}</p><p className="text-[10px] text-brand-grey">{product.average_purchase_cost == null ? 'Custo médio indisponível' : `Médio: ${Number(product.average_purchase_cost).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`}{product.last_purchase_at ? ` · ${new Date(product.last_purchase_at).toLocaleDateString('pt-BR')}` : ''}</p></TableCell>
                 <TableCell className="font-mono">{Number(product.stock_quantity).toLocaleString('pt-BR')}</TableCell>
-                <TableCell><Badge variant={product.fiscal_status === 'complete' ? 'success' : product.fiscal_status === 'review_required' ? 'warning' : 'neutral'}>{product.fiscal_status === 'complete' ? 'Completo' : product.fiscal_status === 'review_required' ? 'Revisar' : 'Pendente'}</Badge></TableCell>
+                <TableCell>{product.fiscal_status === 'pending' ? (
+                  <button type="button" disabled={!canEdit} onClick={() => openQuickClassification(product)} className="inline-flex items-center gap-1.5 border border-brand-red/45 px-3 py-1 font-mono text-[10px] font-bold uppercase text-brand-red transition-colors hover:bg-brand-red hover:text-white disabled:cursor-default disabled:opacity-60">
+                    <Pencil className="h-3 w-3" />Pendente
+                  </button>
+                ) : <Badge variant={product.fiscal_status === 'complete' ? 'success' : 'warning'}>{product.fiscal_status === 'complete' ? 'Completo' : 'Revisar'}</Badge>}</TableCell>
                 <TableCell className="text-right"><div className="flex justify-end gap-2"><Button href={`/admin/compras?produto=${product.id}`} variant="ghost" size="sm">Compras</Button>{canEdit ? <Button variant="secondary" size="sm" onClick={() => openEdit(product)}>Editar</Button> : <span className="text-[10px] uppercase text-brand-grey">Somente leitura</span>}</div></TableCell>
               </TableRow>
             ))}</TableBody>
@@ -256,6 +319,18 @@ export default function AdminProductsPage() {
         categories={categories} errors={fieldErrors} isSaving={isSaving} imageFile={imageFile}
         onChange={changeField} onImageChange={setImageFile} onClose={(force) => closeModal(force)}
         onSubmit={submitProduct} onAdjustStock={modalMode === 'edit' ? adjustStock : undefined} />
+      <Modal isOpen={quickClassifyProduct !== null} onClose={() => !isClassifying && setQuickClassifyProduct(null)} title="Classificar produto" size="sm">
+        <Select
+          label="Perfil fiscal aprovado"
+          value=""
+          disabled={isClassifying}
+          options={[
+            { value: '', label: isClassifying ? 'Aplicando perfil...' : 'Selecione o tratamento fiscal' },
+            ...approvedProfiles.map((profile) => ({ value: profile.id, label: `${profile.name} · v${profile.version}` }))
+          ]}
+          onChange={(event) => void classifyWithProfile(event.target.value)}
+        />
+      </Modal>
     </div>
   );
 }
