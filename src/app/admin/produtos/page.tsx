@@ -210,7 +210,7 @@ export default function AdminProductsPage() {
     const balance = Number(data);
     setSelectedProduct((current) => current ? { ...current, stock_quantity: balance } : current);
     setProducts((current) => current.map((product) => product.id === selectedProduct.id ? { ...product, stock_quantity: balance } : product));
-    showSuccess('Estoque ajustado', `Novo saldo: ${balance}. A movimentação foi registrada.`);
+    showSuccess('Estoque ajustado', `Novo saldo: ${balance.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}. A movimentação foi registrada.`);
   };
 
   const filteredProducts = products.filter((product) => {

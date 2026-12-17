@@ -113,9 +113,14 @@ export function ProductFormModal(props: ProductFormModalProps) {
 
   const adjust = async () => {
     if (!props.onAdjustStock) return;
+    const targetBalance = Number(adjustment);
+    const currentBalance = Number(props.currentBalance || 0);
+    if (!Number.isFinite(targetBalance) || targetBalance < 0) return;
+    const delta = Number((targetBalance - currentBalance).toFixed(3));
+    if (delta === 0) return;
     setAdjusting(true);
     try {
-      await props.onAdjustStock(Number(adjustment), reason);
+      await props.onAdjustStock(delta, reason);
       setAdjustment('');
       setReason('');
       setShowAdjustment(false);
@@ -218,15 +223,20 @@ export function ProductFormModal(props: ProductFormModalProps) {
             <Input label="Estoque inicial" type="number" min="0" step="0.001" value={props.value.stockQuantity} error={props.errors.stockQuantity} onChange={(e) => props.onChange('stockQuantity', e.target.value)} />
           ) : (
             <div className="space-y-2">
-              <Input label="Qtd atual no estoque" value={String(props.currentBalance ?? 0)} readOnly aria-readonly="true" />
-              {props.onAdjustStock && <Button type="button" variant="secondary" size="sm" onClick={() => setShowAdjustment((current) => !current)}>Ajustar estoque</Button>}
+              <Input label="Qtd atual no estoque" value={Number(props.currentBalance || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} readOnly aria-readonly="true" />
+              {props.onAdjustStock && <Button type="button" variant="secondary" size="sm" onClick={() => {
+                setShowAdjustment((current) => {
+                  if (!current) setAdjustment(String(props.currentBalance ?? 0));
+                  return !current;
+                });
+              }}>Ajustar estoque</Button>}
             </div>
           )}
           {showAdjustment && (
             <div className="md:col-span-2 grid grid-cols-1 gap-3 rounded border border-amber-500/25 bg-amber-500/5 p-3 md:grid-cols-[160px_1fr_auto] md:items-end">
-              <Input label="Ajuste (+ ou -)" type="number" step="0.001" value={adjustment} onChange={(e) => setAdjustment(e.target.value)} />
+              <Input label="Nova quantidade no estoque" type="number" min="0" step="0.001" value={adjustment} onChange={(e) => setAdjustment(e.target.value)} />
               <Input label="Motivo *" minLength={5} value={reason} onChange={(e) => setReason(e.target.value)} />
-              <Button type="button" size="sm" disabled={adjusting || !adjustment || reason.trim().length < 5} onClick={adjust}>{adjusting ? 'Registrando...' : 'Registrar ajuste'}</Button>
+              <Button type="button" size="sm" disabled={adjusting || adjustment === '' || !Number.isFinite(Number(adjustment)) || Number(adjustment) < 0 || Number(adjustment) === Number(props.currentBalance || 0) || reason.trim().length < 5} onClick={adjust}>{adjusting ? 'Registrando...' : 'Definir quantidade'}</Button>
             </div>
           )}
           {props.mode === 'edit' && (
